@@ -1,0 +1,38 @@
+{
+  "benchmark_split": "test_f30k (first 1,000 Turkish queries vs 1,000 unique test images)",
+  "method": "Vocab-based frequency-aware Turkish Deasciifier (0 MB extra model, rareAsciiId > 12000 & coreTurkishId < 6000)",
+  "proper_turkish_without_deasciifier": {
+    "R@1": 52.5,
+    "R@5": 80.7,
+    "R@10": 88.8,
+    "MRR": 0.65,
+    "MedR": 1.0
+  },
+  "proper_turkish_with_deasciifier": {
+    "R@1": 52.5,
+    "R@5": 80.7,
+    "R@10": 88.8,
+    "MRR": 0.65,
+    "MedR": 1.0
+  },
+  "ascii_turkish_without_deasciifier": {
+    "R@1": 35.4,
+    "R@5": 61.4,
+    "R@10": 72.9,
+    "MRR": 0.48,
+    "MedR": 3.0
+  },
+  "ascii_turkish_with_deasciifier": {
+    "R@1": 47.6,
+    "R@5": 74.2,
+    "R@10": 84.2,
+    "MRR": 0.60,
+    "MedR": 2.0
+  },
+  "delta_ascii_recovery": {
+    "R@1": "+12.2",
+    "R@5": "+12.8",
+    "R@10": "+11.3",
+    "MRR": "+0.12"
+  }
+}

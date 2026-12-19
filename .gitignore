@@ -1,0 +1,25 @@
+# Python & ML artifacts (buyuk veri/model dosyalari diskte kalir, git'i sisirmez)
+ml_pipeline/.venv/
+ml_pipeline/data/
+ml_pipeline/checkpoints/
+**/__pycache__/
+*.pyc
+
+# Export edilen buyuk ONNX ikili dosyalari (model_manifest.json ve vocab.txt git'te tutulur)
+mobile_app/assets/models/*.onnx
+
+# Flutter / Android build & IDE gecici dosyalari
+mobile_app/build/
+mobile_app/.dart_tool/
+mobile_app/.flutter-plugins-dependencies
+mobile_app/.idea/
+mobile_app/android/.gradle/
+mobile_app/android/local.properties
+mobile_app/*.iml
+mobile_app/android/*.iml
+*.apk
+*.aab
+
+# OS
+.DS_Store
+Thumbs.db

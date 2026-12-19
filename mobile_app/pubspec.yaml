@@ -1,0 +1,29 @@
+name: tr_galeri_arama
+description: Turkce istem kullanarak galeride cevrimdisi hibrit fotograf arama uygulamasi (KTU Mobil Programlama).
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.6.1
+  photo_manager: ^3.6.0
+  sqflite: ^2.4.1
+  path: ^1.9.0
+  path_provider: ^2.1.5
+  onnxruntime: ^1.4.1
+  image: ^4.3.0
+  exif: ^3.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/models/

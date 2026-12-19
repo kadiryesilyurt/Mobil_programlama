@@ -1,0 +1,50 @@
+# RTX 3060 Laptop GPU (6 GB VRAM) icin optimize edilmis damıtma konfigurasyonu
+project:
+  name: tr_galeri_arama_distill
+  seed: 42
+  model_version: mclip2_s0_tr_small_v1
+
+datasets:
+  flickr30k_tr: atasoglu/flickr30k-turkish
+  tasviret_tr: atasoglu/flickr8k-turkish
+
+teacher:
+  arch: MobileCLIP2-S0
+  pretrained: dfndr2b
+  embed_dim: 512
+  image_size: 256
+  image_batch_size: 96
+  text_batch_size: 256
+
+student:
+  # Ablasyon adaylari:
+  # - ytu-ce-cosmos/turkish-mini-bert-uncased  (~11.6M)
+  # - ytu-ce-cosmos/turkish-small-bert-uncased (~29.8M, onerilen)
+  # - dbmdz/distilbert-base-turkish-cased      (~68.1M)
+  backbone: ytu-ce-cosmos/turkish-small-bert-uncased
+  max_length: 64
+  embed_dim: 512
+  projection_hidden_dim: 512
+  dropout: 0.1
+
+training:
+  device: cuda
+  fp16: true
+  epochs: 12
+  batch_size: 256
+  num_workers: 0
+  learning_rate: 3.0e-4
+  weight_decay: 0.01
+  warmup_ratio: 0.08
+  temperature: 0.07
+  loss_weights:
+    mse: 1.0
+    cosine: 1.5
+    infonce: 0.5
+
+paths:
+  processed_dir: data/processed
+  teacher_cache_dir: data/cache/teacher_mclip2_s0
+  checkpoint_dir: checkpoints/tr_small_bert
+  benchmark_dir: ../docs/benchmarks
+  mobile_export_dir: ../mobile_app/assets/models

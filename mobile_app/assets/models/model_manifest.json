@@ -1,0 +1,26 @@
+{
+  "model_version": "mclip2_s0_tr_small_v1",
+  "embed_dim": 512,
+  "max_text_length": 64,
+  "vision_model": "mobileclip2_s0_visual_int8.onnx",
+  "vision_size_mb": 36.04,
+  "text_model": "turkish_text_encoder_fp16.onnx",
+  "text_size_mb": 56.95,
+  "total_size_mb": 92.99,
+  "vocab_file": "vocab.txt",
+  "student_backbone": "ytu-ce-cosmos/turkish-small-bert-uncased",
+  "vision_preprocess": {
+    "image_size": 256,
+    "mean": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "std": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "interpolation": "bilinear"
+  }
+}

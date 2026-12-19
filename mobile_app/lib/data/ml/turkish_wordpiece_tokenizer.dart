@@ -12,14 +12,16 @@ class TokenizedInput {
   final Int64List attentionMask;
 }
 
-/// Saf Dart WordPiece Tokenizer (ytu-ce-cosmos/turkish-small-bert-uncased vocab.txt uyumlu).
+/// Saf Dart WordPiece Tokenizer (ytu-ce-cosmos/turkish-small-bert-uncased vocab.txt uyumlu)
+/// + sifir ek model maliyetli, frekans-farkindalikli sozluk-tabanli Turkce Deasciifier.
 class TurkishWordPieceTokenizer {
   TurkishWordPieceTokenizer(Map<String, int> vocab)
       : _vocab = vocab,
         _unkId = vocab['[UNK]'] ?? 1,
         _clsId = vocab['[CLS]'] ?? 2,
         _sepId = vocab['[SEP]'] ?? 3,
-        _padId = vocab['[PAD]'] ?? 0;
+        _padId = vocab['[PAD]'] ?? 0,
+        _asciiToTurkish = _buildAsciiToTurkishMap(vocab);
 
   factory TurkishWordPieceTokenizer.fromVocabText(String vocabContent) {
     final map = <String, int>{};
@@ -34,19 +36,91 @@ class TurkishWordPieceTokenizer {
   }
 
   final Map<String, int> _vocab;
+  final Map<String, String> _asciiToTurkish;
   final int _unkId;
   final int _clsId;
   final int _sepId;
   final int _padId;
 
-  TokenizedInput encode(String text, {int maxLength = 64}) {
+  static const int _rareAsciiIdThreshold = 12000;
+  static const int _coreTurkishIdThreshold = 6000;
+
+  static Map<String, String> _buildAsciiToTurkishMap(Map<String, int> vocab) {
+    final entries = vocab.entries.toList()
+      ..sort((a, b) => a.value.compareTo(b.value));
+    final map = <String, String>{};
+    for (final entry in entries) {
+      final tok = entry.key;
+      if (tok.length < 2 || tok.startsWith('##') || tok.startsWith('[')) {
+        continue;
+      }
+      if (!TurkishTextUtils.containsTurkishSpecialChar(tok)) continue;
+      final folded = TurkishTextUtils.foldTurkishToAscii(tok);
+      map.putIfAbsent(folded, () => tok);
+    }
+    return map;
+  }
+
+  /// Tek bir kucuk harfli kelimeyi vocab.txt frekansina gore guvenle Turkcelestirir.
+  /// Duzgun Turkce kelimelere dokunmaz (sifir gerileme).
+  String deasciifyWord(String word) {
+    final existingId = _vocab[word];
+    final hasTr = TurkishTextUtils.containsTurkishSpecialChar(word);
+    if (existingId != null && hasTr) {
+      return word;
+    }
+
+    final folded = TurkishTextUtils.foldTurkishToAscii(word);
+    final trCand = _asciiToTurkish[folded];
+    final trCandId = trCand != null ? _vocab[trCand] : null;
+
+    if (existingId != null) {
+      if (trCand != null &&
+          trCandId != null &&
+          existingId > _rareAsciiIdThreshold &&
+          trCandId < _coreTurkishIdThreshold) {
+        return trCand;
+      }
+      return word;
+    }
+
+    final foldedId = _vocab[folded];
+    if (foldedId != null) {
+      if (trCand != null &&
+          trCandId != null &&
+          foldedId > _rareAsciiIdThreshold &&
+          trCandId < _coreTurkishIdThreshold) {
+        return trCand;
+      }
+      return folded;
+    }
+
+    return trCand ?? word;
+  }
+
+  /// Metindeki Turkce karaktersiz (ASCII) yazimlari sozluk-tabanli olarak duzeltir.
+  String deasciifyText(String text) {
+    final normalized = TurkishTextUtils.normalizeWhitespace(
+      TurkishTextUtils.toLowerCaseTr(text),
+    );
+    if (normalized.isEmpty) return '';
+    final tokens = _basicTokenize(normalized);
+    return tokens.map(deasciifyWord).join(' ');
+  }
+
+  TokenizedInput encode(
+    String text, {
+    int maxLength = 64,
+    bool enableDeasciifier = true,
+  }) {
     final normalized = TurkishTextUtils.normalizeWhitespace(
       TurkishTextUtils.toLowerCaseTr(text),
     );
     final basicTokens = _basicTokenize(normalized);
     final pieceIds = <int>[_clsId];
 
-    for (final word in basicTokens) {
+    for (final rawWord in basicTokens) {
+      final word = enableDeasciifier ? deasciifyWord(rawWord) : rawWord;
       for (final id in _wordPieceTokenize(word)) {
         if (pieceIds.length >= maxLength - 1) break;
         pieceIds.add(id);

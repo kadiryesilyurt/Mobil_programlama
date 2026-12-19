@@ -47,6 +47,37 @@ void main() {
         );
       }
     });
+
+    test('Sozluk-tabanli Turkce Deasciifier ASCII yazimlari dogru tokenlara cevirir', () {
+      expect(
+        tokenizer.deasciifyText('sahılde kosan kopek'),
+        'sahilde koşan köpek',
+      );
+      expect(
+        tokenizer.deasciifyText('kirmizi elbise giyen kadin'),
+        'kırmızı elbise giyen kadın',
+      );
+      expect(
+        tokenizer.deasciifyText('ekran goruntusu'),
+        'ekran görüntüsü',
+      );
+      expect(
+        tokenizer.deasciifyText('gitar calan adam'),
+        'gitar çalan adam',
+      );
+      expect(
+        tokenizer.deasciifyText('karli kayak yapan cocuk'),
+        'karlı kayak yapan çocuk',
+      );
+      // Gecerli ASCII Turkce kelimeler bozulmaz
+      expect(tokenizer.deasciifyText('kar son kurt'), 'kar son kurt');
+
+      // Encode paritesi: ASCII yazim == Duzgun Turkce yazim token ID'leri
+      final asciiEnc = tokenizer.encode('sahılde kosan kopek');
+      final properEnc = tokenizer.encode('sahilde koşan köpek');
+      expect(asciiEnc.inputIds.toList(), properEnc.inputIds.toList());
+      expect(asciiEnc.attentionMask.toList(), properEnc.attentionMask.toList());
+    });
   });
 
   group('VectorMath & ImagePreprocessor', () {
